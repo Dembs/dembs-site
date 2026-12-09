@@ -533,3 +533,15 @@ footer { padding: 0; background: var(--ground); }
   .legal-body dd { margin-top: 0; padding-top: .75rem; }
   .legal-body dt:last-of-type, .legal-body dd:last-child { border-bottom: 0; }
 }
+.resource-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.resource-grid .resource-card { max-width: none; }
+.guide-card { display: grid; grid-template-columns: 1fr; gap: 1.125rem; }
+.guide-card img { width: 100%; max-width: 15rem; height: auto; border-radius: .5rem; justify-self: center; }
+.guide-card .meta { margin-bottom: .5rem; color: #b8c6d9; font-size: .875rem; }
+.guide-card .outcome { color: var(--ground); }
+.guide-card-copy { display: flex; flex-direction: column; }
+@media (min-width: 46rem) {
+  .resource-grid { grid-template-columns: 1.6fr 1fr; align-items: start; }
+  .guide-card { grid-template-columns: 11rem 1fr; align-items: start; }
+  .guide-card img { max-width: none; }
+}
