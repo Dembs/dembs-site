@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Merci, ton guide est prêt · dembs.fr</title>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/assets/symbole-dembs.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="legal-page merci-page">
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Dembs, accueil"><img src="/assets/symbole-dembs.svg" alt="" width="28" height="22">dembs.</a>
+    <a class="back-link" href="/">&larr; Retour au site</a>
+  </header>
+  <main id="main-content">
+    <section class="legal-intro">
+      <p class="eyebrow">Paiement confirmé</p>
+      <h1>Merci, ton guide est prêt.</h1>
+      <p class="lead">Télécharge les deux PDF maintenant. Tu recevras aussi un e-mail avec ta facture et le lien de cette page, pour les retrouver plus tard.</p>
+    </section>
+
+    <section class="merci-downloads" aria-label="Téléchargements">
+      <article class="merci-file">
+        <img src="/assets/img/guide-app-couverture.jpg" alt="" width="120" height="170">
+        <div>
+          <p class="meta">Le guide · 33 pages · 2,5 Mo</p>
+          <h2>Crée ton app avec l’IA, de l’idée aux stores</h2>
+          <a class="button primary" data-file="guide" href="mailto:contact@dembs.fr?subject=Guide%20%3A%20lien%20de%20t%C3%A9l%C3%A9chargement" download>Télécharger le guide</a>
+          <a class="merci-alt" data-view="guide" href="mailto:contact@dembs.fr">Le téléchargement ne démarre pas&nbsp;? Ouvre-le en ligne</a>
+        </div>
+      </article>
+      <article class="merci-file">
+        <img src="/assets/img/guide-publication-couverture.jpg" alt="" width="120" height="170">
+        <div>
+          <p class="meta">Le bonus · 22 pages · 1,5 Mo</p>
+          <h2>Le guide de publication Google Play et App Store</h2>
+          <a class="button primary" data-file="bonus" href="mailto:contact@dembs.fr?subject=Guide%20%3A%20lien%20de%20t%C3%A9l%C3%A9chargement" download>Télécharger le bonus</a>
+          <a class="merci-alt" data-view="bonus" href="mailto:contact@dembs.fr">Le téléchargement ne démarre pas&nbsp;? Ouvre-le en ligne</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="legal-body merci-help">
+      <article>
+        <h2><span class="num">01</span> Sur téléphone</h2>
+        <p><strong>iPhone :</strong> le PDF s’ouvre dans Safari. Touche le bouton Partager, puis « Enregistrer dans Fichiers » ou « Livres ».</p>
+        <p><strong>Android :</strong> le fichier arrive dans « Téléchargements ». Ouvre-le depuis la notification ou l’app Fichiers.</p>
+      </article>
+      <article>
+        <h2><span class="num">02</span> Garde ce lien</h2>
+        <p>Ajoute cette page à tes favoris. Si tu la fermes, le lien est aussi dans l’e-mail de ta facture, envoyé à l’adresse saisie au paiement.</p>
+      </article>
+      <article>
+        <h2><span class="num">03</span> Un souci ?</h2>
+        <p>Écris à <a href="mailto:contact@dembs.fr?subject=Guide%20Cr%C3%A9e%20ton%20app%20%3A%20un%20souci">contact@dembs.fr</a> avec l’adresse e-mail utilisée pour payer : je t’envoie les fichiers directement. Et pour avancer avec d’autres, rejoins la communauté <a href="https://klubizz.com/@dembs-lab" target="_blank" rel="noopener">Dembs Lab</a>.</p>
+      </article>
+    </section>
+  </main>
+  <script>
+    // Les identifiants des fichiers sont assemblés ici plutôt qu'écrits en clair dans les liens.
+    (() => {
+      const ids = { guide: ["1HARW-W3-gEEa8LK", "ooCtMQdly39U0jORR"], bonus: ["1dTPsotN0YNyrAv", "ox_99HZzWQocqalucS"] };
+      for (const [key, parts] of Object.entries(ids)) {
+        const id = parts.join("");
+        const dl = document.querySelector(`[data-file="${key}"]`);
+        const view = document.querySelector(`[data-view="${key}"]`);
+        if (dl) dl.href = `https://drive.usercontent.google.com/download?id=${id}&export=download`;
+        if (view) { view.href = `https://drive.google.com/file/d/${id}/view`; view.target = "_blank"; view.rel = "noopener"; }
+      }
+    })();
+  </script>
+</body>
+</html>
