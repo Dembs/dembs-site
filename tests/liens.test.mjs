@@ -16,11 +16,13 @@ const anchors = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs
 const homeFooter = home.match(/<nav class="footer-socials"[\s\S]*?<\/nav>/)?.[0] ?? "";
 const homeSocials = [...homeFooter.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
 
-test("the links come in the agreed order: formation, Lab, site, then the footer socials", () => {
+test("the links come in the agreed order: formation, resources, Lab, site, then the footer socials", () => {
   const tracked = anchors.filter((a) => a.event).map((a) => a.href);
   assert.ok(homeSocials.length >= 3, "the homepage footer still lists its socials");
   assert.deepEqual(tracked, [
     "https://klubizz.com/@dembs-lab/contenus",
+    "/guide-app/",
+    "https://ressources.dembs.fr/guide",
     "https://klubizz.com/@dembs-lab",
     "https://dembs.fr/",
     ...homeSocials

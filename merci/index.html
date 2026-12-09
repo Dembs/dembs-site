@@ -18,20 +18,39 @@
     <a class="back-link" href="/">&larr; Retour au site</a>
   </header>
   <main id="main-content">
-    <section class="legal-intro">
+    <section class="legal-intro" data-etat="ok" hidden>
       <p class="eyebrow">Paiement confirmé</p>
       <h1>Merci, ton guide est prêt.</h1>
-      <p class="lead">Télécharge les deux PDF maintenant. Tu recevras aussi un e-mail avec ta facture et le lien de cette page, pour les retrouver plus tard.</p>
+      <p class="lead">Télécharge les deux PDF maintenant. Ce lien reste valable : ajoute cette page à tes favoris pour les retrouver plus tard.</p>
     </section>
 
-    <section class="merci-downloads" aria-label="Téléchargements">
+    <section class="legal-intro" data-etat="attente">
+      <p class="eyebrow">Un instant</p>
+      <h1>On vérifie ton paiement…</h1>
+    </section>
+
+    <section class="legal-intro" data-etat="retrouver" hidden>
+      <p class="eyebrow">Ton achat</p>
+      <h1>Retrouve ton guide.</h1>
+      <p class="lead">Tu as déjà acheté le guide&nbsp;? Entre l’adresse e-mail utilisée pour payer et le numéro de ta facture (dans l’e-mail reçu après l’achat). Pas encore acheté&nbsp;? <a href="/guide-app/">Découvre le guide</a>.</p>
+      <p class="merci-erreur" data-erreur hidden></p>
+      <form class="merci-form" data-form>
+        <label>Adresse e-mail<input type="email" name="email" required autocomplete="email"></label>
+        <label>Numéro de facture<input type="text" name="facture" required placeholder="Ex. ZBB3TYWO-0001" autocapitalize="characters"></label>
+        <button class="button primary" type="submit">Retrouver mes fichiers</button>
+      </form>
+    </section>
+
+    <noscript><section class="legal-intro"><p class="lead">Active JavaScript pour télécharger ton guide, ou écris à <a href="mailto:contact@dembs.fr">contact@dembs.fr</a> avec l’adresse utilisée pour payer.</p></section></noscript>
+
+    <section class="merci-downloads" aria-label="Téléchargements" data-etat="ok" hidden>
       <article class="merci-file">
         <img src="/assets/img/guide-app-couverture.jpg" alt="" width="120" height="170">
         <div>
           <p class="meta">Le guide · 33 pages · 2,5 Mo</p>
           <h2>Crée ton app avec l’IA, de l’idée aux stores</h2>
-          <a class="button primary" data-file="guide" href="mailto:contact@dembs.fr?subject=Guide%20%3A%20lien%20de%20t%C3%A9l%C3%A9chargement" download>Télécharger le guide</a>
-          <a class="merci-alt" data-view="guide" href="mailto:contact@dembs.fr">Le téléchargement ne démarre pas&nbsp;? Ouvre-le en ligne</a>
+          <a class="button primary" data-file="guide" href="#">Télécharger le guide</a>
+          <a class="merci-alt" data-view="guide" href="#" target="_blank" rel="noopener">Le téléchargement ne démarre pas&nbsp;? Ouvre-le en ligne</a>
         </div>
       </article>
       <article class="merci-file">
@@ -39,21 +58,21 @@
         <div>
           <p class="meta">Le bonus · 22 pages · 1,5 Mo</p>
           <h2>Le guide de publication Google Play et App Store</h2>
-          <a class="button primary" data-file="bonus" href="mailto:contact@dembs.fr?subject=Guide%20%3A%20lien%20de%20t%C3%A9l%C3%A9chargement" download>Télécharger le bonus</a>
-          <a class="merci-alt" data-view="bonus" href="mailto:contact@dembs.fr">Le téléchargement ne démarre pas&nbsp;? Ouvre-le en ligne</a>
+          <a class="button primary" data-file="bonus" href="#">Télécharger le bonus</a>
+          <a class="merci-alt" data-view="bonus" href="#" target="_blank" rel="noopener">Le téléchargement ne démarre pas&nbsp;? Ouvre-le en ligne</a>
         </div>
       </article>
     </section>
 
     <section class="legal-body merci-help">
-      <article>
+      <article data-etat="ok" hidden>
         <h2><span class="num">01</span> Sur téléphone</h2>
         <p><strong>iPhone :</strong> le PDF s’ouvre dans Safari. Touche le bouton Partager, puis « Enregistrer dans Fichiers » ou « Livres ».</p>
         <p><strong>Android :</strong> le fichier arrive dans « Téléchargements ». Ouvre-le depuis la notification ou l’app Fichiers.</p>
       </article>
-      <article>
-        <h2><span class="num">02</span> Garde ce lien</h2>
-        <p>Ajoute cette page à tes favoris. Si tu la fermes, le lien est aussi dans l’e-mail de ta facture, envoyé à l’adresse saisie au paiement.</p>
+      <article data-etat="ok" hidden>
+        <h2><span class="num">02</span> Tu as fermé la page&nbsp;?</h2>
+        <p>Reviens sur dembs.fr/merci (le lien est dans l’e-mail de ta facture) et entre ton adresse e-mail avec le numéro de facture.</p>
       </article>
       <article>
         <h2><span class="num">03</span> Un souci ?</h2>
@@ -62,16 +81,45 @@
     </section>
   </main>
   <script>
-    // Les identifiants des fichiers sont assemblés ici plutôt qu'écrits en clair dans les liens.
+    // Les fichiers ne sont servis qu'après une vérification du paiement auprès de Stripe (Worker dembs-livraison).
     (() => {
-      const ids = { guide: ["1HARW-W3-gEEa8LK", "ooCtMQdly39U0jORR"], bonus: ["1dTPsotN0YNyrAv", "ox_99HZzWQocqalucS"] };
-      for (const [key, parts] of Object.entries(ids)) {
-        const id = parts.join("");
-        const dl = document.querySelector(`[data-file="${key}"]`);
-        const view = document.querySelector(`[data-view="${key}"]`);
-        if (dl) dl.href = `https://drive.usercontent.google.com/download?id=${id}&export=download`;
-        if (view) { view.href = `https://drive.google.com/file/d/${id}/view`; view.target = "_blank"; view.rel = "noopener"; }
-      }
+      const API = "https://dembs-livraison.regie-cloud.workers.dev";
+      const params = new URLSearchParams(location.search);
+      let s = params.get("s");
+      if (!s || s.includes("{")) s = localStorage.getItem("dembs-guide-s");
+      const montrer = (etat) => document.querySelectorAll("[data-etat]").forEach((el) => { el.hidden = el.dataset.etat !== etat; });
+      const erreur = (texte) => { const el = document.querySelector("[data-erreur]"); el.textContent = texte; el.hidden = !texte; };
+      const ouvrir = (id) => {
+        localStorage.setItem("dembs-guide-s", id);
+        for (const nom of ["guide", "bonus"]) {
+          document.querySelector(`[data-file="${nom}"]`).href = `${API}/fichier/${nom}?s=${encodeURIComponent(id)}`;
+          document.querySelector(`[data-view="${nom}"]`).href = `${API}/fichier/${nom}?s=${encodeURIComponent(id)}&voir=1`;
+        }
+        if (params.get("s") !== id) history.replaceState(null, "", `?s=${encodeURIComponent(id)}`);
+        montrer("ok");
+      };
+      const retrouver = () => {
+        montrer("retrouver");
+        if (params.get("erreur") === "lien") erreur("Ce lien de téléchargement n’est pas valable. Retrouve tes fichiers ci-dessous.");
+      };
+      if (s) {
+        fetch(`${API}/verifier?s=${encodeURIComponent(s)}`)
+          .then((r) => r.json())
+          .then((d) => { if (d.ok) ouvrir(s); else { localStorage.removeItem("dembs-guide-s"); retrouver(); } })
+          .catch(() => { retrouver(); erreur("Impossible de vérifier ton paiement pour l’instant. Réessaie dans un moment ou écris à contact@dembs.fr."); });
+      } else retrouver();
+      document.querySelector("[data-form]").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        erreur("");
+        try {
+          const r = await fetch(`${API}/retrouver`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.get("email"), facture: f.get("facture") }) });
+          const d = await r.json();
+          if (d.ok) ouvrir(d.s);
+          else if (r.status === 429) erreur("Trop d’essais. Attends une minute avant de réessayer.");
+          else erreur("Aucun achat trouvé avec cette adresse et ce numéro de facture. Vérifie-les, ou écris à contact@dembs.fr.");
+        } catch { erreur("Le service ne répond pas. Réessaie dans un moment ou écris à contact@dembs.fr."); }
+      });
     })();
   </script>
 </body>
