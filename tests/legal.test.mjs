@@ -35,17 +35,17 @@ test("the legal page shares the site stylesheet instead of its own theme", () =>
 });
 
 test("third-party disclosures cover every service the pages actually load", () => {
-  for (const service of ["GitHub Pages", "Cal.com", "ressources.dembs.fr", "Umami"]) {
+  for (const service of ["GitHub Pages", "ressources.dembs.fr", "Umami", "Stripe", "Cloudflare", "Resend", "Bunny.net"]) {
     assert.ok(html.includes(service), service);
   }
   // Fonts are self-hosted: the page must say so and must not still list Google Fonts as a processor.
   assert.match(html, /Aucune requête n’est envoyée à Google Fonts/);
-  assert.match(html, /audit avant les stores/i);
+  assert.doesNotMatch(html, /Cal\.com|cadrage|Google Drive/);
   assert.match(html, /transfert de données de connexion hors de l’Union européenne/);
 });
 
 test("the page stays reachable and dated", () => {
   assert.match(html, /<link rel="canonical" href="https:\/\/dembs\.fr\/mentions-legales\.html">/);
-  assert.match(html, /Dernière mise à jour(&nbsp;| ): 30 août 2026/);
+  assert.match(html, /Dernière mise à jour(&nbsp;| ): 10 décembre 2026/);
   assert.match(html, /class="skip-link"/);
 });

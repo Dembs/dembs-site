@@ -20,7 +20,7 @@ test("the links come in the agreed order: formation, resources, Lab, site, then 
   const tracked = anchors.filter((a) => a.event).map((a) => a.href);
   assert.ok(homeSocials.length >= 3, "the homepage footer still lists its socials");
   assert.deepEqual(tracked, [
-    "https://klubizz.com/@dembs-lab/contenus",
+    "/motion-stack/",
     "/guide-app/",
     "https://ressources.dembs.fr/guide",
     "https://klubizz.com/@dembs-lab",
@@ -29,14 +29,12 @@ test("the links come in the agreed order: formation, resources, Lab, site, then 
   ]);
 });
 
-test("the course card is the first link and leads to the Lab content tab", () => {
+test("the course card is the first link and leads to the sales page, without a price", () => {
   const first = anchors[0];
-  assert.equal(first.href, "https://klubizz.com/@dembs-lab/contenus");
-  assert.match(first.text, /Motion Stack, la formation/);
-  assert.match(first.text, /Nouveau/);
+  assert.equal(first.href, "/motion-stack/");
+  assert.match(first.text, /Motion Stack/);
   assert.match(first.text, /Tes vidéos, montées par Claude Code/);
-  assert.match(first.attrs, /target="_blank"/);
-  assert.match(first.attrs, /rel="noopener"/);
+  assert.match(first.text, /Voir la formation/);
   assert.equal(first.event, "lien-formation");
 });
 
@@ -50,7 +48,7 @@ test("the free Lab and the site are labelled as asked", () => {
 
 test("every outbound link is tracked by Umami with a distinct event", () => {
   const external = anchors.filter((a) => /^https:/.test(a.href));
-  assert.ok(external.length >= 6);
+  assert.ok(external.length >= 5);
   for (const a of external) assert.match(a.event ?? "", /^lien-[a-z-]+$/, a.href);
   const events = external.map((a) => a.event);
   assert.equal(new Set(events).size, events.length);
