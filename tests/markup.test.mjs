@@ -108,3 +108,9 @@ test("the sales page states the real running costs and never fakes a price", () 
   assert.doesNotMatch(vente, /<s>|<del>|line-through/);
   assert.match(vente, /<link rel="canonical" href="https:\/\/dembs\.fr\/motion-stack\/">/);
 });
+
+test("no Stripe test link ships on any page", async () => {
+  for (const page of ["index.html", "motion-stack/index.html", "cours/index.html", "guide-app/index.html", "liens/index.html"]) {
+    assert.doesNotMatch(await lire(page), /buy\.stripe\.com\/test_/, page);
+  }
+});
