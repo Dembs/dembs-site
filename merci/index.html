@@ -23,7 +23,7 @@
     <section class="legal-intro" data-etat="ok" hidden>
       <p class="eyebrow">Paiement confirmé</p>
       <h1>Merci, ton guide est prêt.</h1>
-      <p class="lead">Télécharge les deux PDF maintenant. Ce lien reste valable : ajoute cette page à tes favoris pour les retrouver plus tard.</p>
+      <p class="lead">Télécharge les deux PDF maintenant. Ce lien marche 7 jours. Ils sont aussi joints à l’e-mail que tu viens de recevoir&nbsp;: garde-le.</p>
     </section>
 
     <section class="legal-intro" data-etat="attente">
@@ -34,12 +34,13 @@
     <section class="legal-intro" data-etat="retrouver" hidden>
       <p class="eyebrow">Ton achat</p>
       <h1>Retrouve ton guide.</h1>
-      <p class="lead">Tu as déjà acheté le guide&nbsp;? Entre l’adresse e-mail utilisée pour payer et le numéro de ta facture (dans l’e-mail reçu après l’achat). Pas encore acheté&nbsp;? <a href="/guide-app/">Découvre le guide</a>.</p>
+      <p class="lead">Tu as déjà acheté le guide&nbsp;? Les PDF sont joints à l’e-mail reçu après l’achat. Tu ne le trouves plus&nbsp;? Entre l’adresse utilisée pour payer et le numéro de ta facture&nbsp;: on te les renvoie à cette adresse. Pas encore acheté&nbsp;? <a href="/guide-app/">Découvre le guide</a>.</p>
       <p class="merci-erreur" data-erreur hidden></p>
+      <p class="lead" data-avis role="status" hidden></p>
       <form class="merci-form" data-form>
         <label>Adresse e-mail<input type="email" name="email" required autocomplete="email"></label>
         <label>Numéro de facture<input type="text" name="facture" required placeholder="Ex. ZBB3TYWO-0001" autocapitalize="characters"></label>
-        <button class="button primary" type="submit">Retrouver mes fichiers</button>
+        <button class="button primary" type="submit">Me renvoyer les fichiers</button>
       </form>
     </section>
 
@@ -91,6 +92,7 @@
       if (!s || s.includes("{")) s = localStorage.getItem("dembs-guide-s");
       const montrer = (etat) => document.querySelectorAll("[data-etat]").forEach((el) => { el.hidden = el.dataset.etat !== etat; });
       const erreur = (texte) => { const el = document.querySelector("[data-erreur]"); el.textContent = texte; el.hidden = !texte; };
+      const avis = (texte) => { const el = document.querySelector("[data-avis]"); el.textContent = texte; el.hidden = false; };
       const ouvrir = (id) => {
         localStorage.setItem("dembs-guide-s", id);
         for (const nom of ["guide", "bonus"]) {
@@ -100,14 +102,15 @@
         if (params.get("s") !== id) history.replaceState(null, "", `?s=${encodeURIComponent(id)}`);
         montrer("ok");
       };
-      const retrouver = () => {
+      const retrouver = (expire) => {
         montrer("retrouver");
-        if (params.get("erreur") === "lien") erreur("Ce lien de téléchargement n’est pas valable. Retrouve tes fichiers ci-dessous.");
+        if (expire || params.get("erreur") === "expire") erreur("Ce lien de téléchargement a expiré (7 jours ou 10 téléchargements). Tes PDF sont joints à l’e-mail de l’achat, ou fais-les renvoyer ci-dessous.");
+        else if (params.get("erreur") === "lien") erreur("Ce lien de téléchargement n’est pas valable. Fais renvoyer tes fichiers ci-dessous.");
       };
       if (s) {
         fetch(`${API}/verifier?s=${encodeURIComponent(s)}`)
           .then((r) => r.json())
-          .then((d) => { if (d.ok) ouvrir(s); else { localStorage.removeItem("dembs-guide-s"); retrouver(); } })
+          .then((d) => { if (d.ok) ouvrir(s); else { localStorage.removeItem("dembs-guide-s"); retrouver(d.raison === "expire"); } })
           .catch(() => { retrouver(); erreur("Impossible de vérifier ton paiement pour l’instant. Réessaie dans un moment ou écris à contact@dembs.fr."); });
       } else retrouver();
       document.querySelector("[data-form]").addEventListener("submit", async (e) => {
@@ -117,7 +120,8 @@
         try {
           const r = await fetch(`${API}/retrouver`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.get("email"), facture: f.get("facture") }) });
           const d = await r.json();
-          if (d.ok) ouvrir(d.s);
+          if (d.ok) { e.target.hidden = true; avis("C’est parti : tes deux PDF arrivent à l’adresse de ton achat dans quelques minutes. Pense à regarder dans les spams."); }
+          else if (d.raison === "renvois") erreur("Les fichiers ont déjà été renvoyés plusieurs fois pour cet achat. Écris à contact@dembs.fr.");
           else if (r.status === 429) erreur("Trop d’essais. Attends une minute avant de réessayer.");
           else erreur("Aucun achat trouvé avec cette adresse et ce numéro de facture. Vérifie-les, ou écris à contact@dembs.fr.");
         } catch { erreur("Le service ne répond pas. Réessaie dans un moment ou écris à contact@dembs.fr."); }
