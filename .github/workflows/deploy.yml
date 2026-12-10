@@ -22,9 +22,6 @@ jobs:
   publication:
     name: Publication du site
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - name: Recuperation du depot
         uses: actions/checkout@v4
@@ -60,6 +57,16 @@ jobs:
         with:
           path: ./site
 
+  # Job separe : GitHub expose l'artefact avec un leger retard, le meme job
+  # le cherchait trop tot (« No artifacts named github-pages », 10/12/2026).
+  deploiement:
+    name: Deploiement
+    needs: publication
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
       - name: Deploiement
         id: deploiement
         uses: actions/deploy-pages@v4
@@ -68,7 +75,7 @@ jobs:
         run: |
           echo "Attente de la propagation, 15 s"
           sleep 15
-          for url in https://dembs.fr/ https://dembs.fr/mentions-legales.html https://dembs.fr/liens/; do
+          for url in https://dembs.fr/ https://dembs.fr/mentions-legales.html https://dembs.fr/liens/ https://dembs.fr/motion-stack/; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" -L --max-time 30 "$url" || echo "erreur")
             echo "$url repond : $code"
           done
