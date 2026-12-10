@@ -9,6 +9,7 @@
 
 .cours-menu { font-size: .92rem; }
 @media (min-width: 60rem) { .cours-menu { position: sticky; top: calc(var(--header-h) + 1rem); max-height: calc(100vh - var(--header-h) - 2rem); overflow: auto; } }
+.cours-menu section { padding: 0; margin: 0; }
 .cours-menu section + section { margin-top: 1.25rem; }
 .cours-menu h2 { font: 600 .78rem/1.3 var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--slate); margin: 0 0 .4rem; }
 .cours-menu ul { list-style: none; margin: 0; padding: 0; }
