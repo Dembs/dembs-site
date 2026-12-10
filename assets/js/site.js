@@ -1,77 +1,5 @@
 import { APPS, resolveCampaign } from "./content.js";
 
-export function revealDelay(index) {
-  return Math.min(Math.max(index, 0), 4) * 70;
-}
-
-export function initReveals(root = document) {
-  const items = [...root.querySelectorAll("[data-reveal]")];
-  if (!items.length) return;
-
-  const view = root.defaultView ?? window;
-  const motionPreference = view.matchMedia("(prefers-reduced-motion: reduce)");
-  const Observer = view.IntersectionObserver ?? window.IntersectionObserver;
-  let observer;
-  let safetyTimer;
-  let delivered = false;
-
-  const showImmediately = () => {
-    view.clearTimeout?.(safetyTimer);
-    observer?.disconnect();
-    observer = undefined;
-    root.documentElement.classList.remove("reveal-enabled");
-    // Snap rather than transition: a paused compositor (hidden tab) would
-    // otherwise leave the content frozen part-way through the fade.
-    root.documentElement.classList.add("reveal-disabled");
-    items.forEach((item) => item.classList.add("is-visible"));
-  };
-  const enableReveals = () => {
-    if (!Observer) {
-      showImmediately();
-      return;
-    }
-    root.documentElement.classList.add("reveal-enabled");
-    items.forEach((item) => item.style.setProperty("--reveal-delay", `${revealDelay(Number(item.dataset.revealIndex || 0))}ms`));
-    observer?.disconnect();
-    delivered = false;
-    observer = new Observer((entries) => {
-      delivered = true;
-      for (const entry of entries) {
-        // Delivery can be deferred, so an entry may arrive once its block has
-        // already scrolled past the top. It will never intersect again, so
-        // reveal it rather than leaving it stuck at opacity 0.
-        const scrolledPast = entry.boundingClientRect?.bottom <= 0;
-        if (!entry.isIntersecting && !scrolledPast) continue;
-        const revealTargets = [entry.target, ...(entry.target.querySelectorAll?.("[data-reveal]") ?? [])];
-        for (const target of revealTargets) {
-          target.classList.add("is-visible");
-          observer.unobserve(target);
-        }
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -8%" });
-
-    // Whatever is already on screen is revealed without waiting for a callback,
-    // so the first screenful is readable even when delivery is deferred.
-    const fold = view.innerHeight ?? 0;
-    items.forEach((item) => {
-      const top = item.getBoundingClientRect?.().top;
-      if (typeof top === "number" && top < fold) item.classList.add("is-visible");
-    });
-    items.filter((item) => !item.classList.contains("is-visible")).forEach((item) => observer.observe(item));
-
-    // A working observer always delivers an initial callback. If none arrives,
-    // the effect is not running (a backgrounded tab defers delivery, for one),
-    // and content must never stay invisible because of a decoration.
-    view.clearTimeout?.(safetyTimer);
-    safetyTimer = view.setTimeout?.(() => { if (!delivered) showImmediately(); }, 2500);
-  };
-  const applyMotionPreference = ({ matches } = motionPreference) => matches ? showImmediately() : enableReveals();
-
-  if (motionPreference.addEventListener) motionPreference.addEventListener("change", applyMotionPreference);
-  else motionPreference.addListener?.(applyMotionPreference);
-  applyMotionPreference();
-}
-
 export function selectApp(id, root = document, { animate = true } = {}) {
   const app = APPS.find((item) => item.id === id);
   const detail = root.querySelector("#app-detail");
@@ -214,46 +142,8 @@ export function renderFocusCampaign(root = document, search = location.search) {
   container.hidden = false;
 }
 
-// The fixed bar invites to the Lab by default and follows what is on screen: the
-// Motion Stack course, the cadrage call, then the audit card, so the visible offer
-// and the button always agree.
-const ACTION_VARIANTS = ["lab", "motion", "cadrage", "audit"];
-
-export function pickActionVariant(variants) {
-  for (const name of ["audit", "cadrage", "motion"]) if (variants.includes(name)) return name;
-  return "lab";
-}
-
-export function setActionBarVariant(bar, variant) {
-  if (!bar) return;
-  bar.dataset.variant = variant;
-  for (const name of ACTION_VARIANTS) {
-    bar.querySelectorAll(`[data-variant-${name}]`).forEach((node) => { node.hidden = variant !== name; });
-  }
-}
-
-export function initActionBar(root = document) {
-  const bar = root.querySelector("[data-action-bar]");
-  const targets = [...root.querySelectorAll("[data-action]")];
-  if (!bar || !targets.length) return;
-  const view = root.defaultView ?? window;
-  const Observer = view.IntersectionObserver ?? window.IntersectionObserver;
-  if (!Observer) return;
-  const visible = new Set();
-  const observer = new Observer((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target);
-      else visible.delete(entry.target);
-    }
-    setActionBarVariant(bar, pickActionVariant([...visible].map((target) => target.dataset.action)));
-  }, { threshold: 0.35 });
-  targets.forEach((target) => observer.observe(target));
-}
-
 if (typeof document !== "undefined") {
   initMenu();
-  initActionBar();
   renderFocusCampaign();
   initAppPicker();
-  initReveals();
 }

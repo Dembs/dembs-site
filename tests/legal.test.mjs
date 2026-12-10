@@ -27,10 +27,10 @@ test("the mandatory publisher identifications are present", () => {
 });
 
 test("the legal page shares the site stylesheet instead of its own theme", () => {
-  assert.match(html, /<link rel="stylesheet" href="assets\/css\/site\.css">/);
+  assert.match(html, /<link rel="stylesheet" href="assets\/css\/monde\.css\?v=\d+">/);
+  assert.match(html, /<link rel="stylesheet" href="assets\/css\/pages\.css\?v=\d+">/);
   assert.doesNotMatch(html, /<style>/);
   assert.doesNotMatch(html, /fonts\.googleapis\.com/);
-  assert.match(html, /<link rel="stylesheet" href="assets\/css\/fonts\.css">/);
   assert.match(html, /assets\/symbole-dembs\.svg/);
 });
 

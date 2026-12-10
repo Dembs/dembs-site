@@ -6,10 +6,12 @@
   <title>Mes formations · dembs.fr</title>
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0b1026">
   <link rel="icon" href="/assets/symbole-dembs.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jersey-10-400-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/rubik-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/monde.css?v=20261210">
+  <link rel="stylesheet" href="/assets/css/pages.css?v=20261210">
   <link rel="stylesheet" href="/assets/css/cours.css">
 </head>
 <body class="cours-page">
@@ -68,6 +70,7 @@
     const API = "https://dembs-livraison.regie-cloud.workers.dev";
     const CLE = "dembs-cours-jeton";
     const VUS = "dembs-cours-vus";
+    const AJOUT_3D = "https://buy.stripe.com/test_fZu6oIcNCdTF31L0DRdwc03";
     const $ = (s) => document.querySelector(s);
     const montrer = (etat) => document.querySelectorAll("[data-etat]").forEach((e) => (e.hidden = e.dataset.etat !== etat));
     let jeton = localStorage.getItem(CLE);
@@ -134,6 +137,10 @@
         }
         bloc.append(ul);
         nav.append(bloc);
+      }
+      // Le socle sans la 3D : l'ajout à 25 € n'est proposé qu'ici, à ceux qui ont déjà le kit.
+      if (moi.offres.includes("socle") && !moi.offres.includes("3d")) {
+        nav.insertAdjacentHTML("beforeend", `<section class="cours-ajout"><h2>Le module 3D</h2><p>Ton objet en 3D avec Blender et les effets d’anime&nbsp;: les Mondes 3 et 4.</p><a class="button primary" href="${AJOUT_3D}">Ajouter la 3D · 25&nbsp;€</a></section>`);
       }
     }
 

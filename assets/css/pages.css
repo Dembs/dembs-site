@@ -1,0 +1,53 @@
+/* Pages simples (guide, merci, CGV, mentions), sur le système de la carte (monde.css). */
+.legal-page { max-width: 52rem; margin: 0 auto; padding: 0 var(--marge) 2rem; }
+.legal-page > section { padding-top: 2.5rem; }
+.back-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--texte-2); font-weight: 600; font-size: .95rem; text-decoration: none; }
+.back-link:hover { color: var(--or); }
+.eyebrow, .meta { font: 400 .7rem/1.5 var(--pixel); text-transform: uppercase; color: #8ea2e8; margin-bottom: .7rem; }
+.lead { color: var(--texte-2); font-size: 1.15rem; margin-top: 1rem; }
+.legal-intro h1 { font-size: clamp(3rem, 8vw, 4.6rem); }
+.legal-body { display: grid; gap: 2.2rem; }
+.legal-body article { display: grid; gap: .6rem; }
+.legal-body h2 { font-size: 2rem; padding-bottom: .5rem; border-bottom: var(--u) solid #23306b; display: flex; gap: .6rem; align-items: baseline; }
+.legal-body h2 .num, .num { color: var(--or); font: 400 .8rem var(--pixel); }
+.legal-body p, .legal-body li, .legal-body dd { color: var(--texte-2); }
+.legal-body strong { color: var(--texte); }
+.legal-body a { color: var(--texte); text-decoration-color: var(--or); }
+.legal-body ul { display: grid; gap: .5rem; padding-left: 1.2rem; margin: 0; }
+.legal-body dl { display: grid; margin: 0; }
+.legal-body dt { font: 400 .7rem/1.5 var(--pixel); text-transform: uppercase; color: #8ea2e8; padding-top: .8rem; }
+.legal-body dd { margin: .2rem 0 0; padding-bottom: .8rem; border-bottom: 2px solid #23306b; }
+@media (min-width: 46rem) { .legal-body dl { grid-template-columns: 12rem 1fr; } .legal-body dt, .legal-body dd { padding: .8rem 0; margin: 0; border-bottom: 2px solid #23306b; } }
+.legal-updated { font-size: .9rem; color: var(--texte-2); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .5rem 1.2rem .85rem; color: var(--texte); background: none; font: 700 1.05rem/1.1 var(--corps); text-decoration: none; cursor: pointer; border: solid; border-width: 9px; border-image: var(--cadre-panneau) 3 fill / 9px; }
+.button.primary { color: var(--nuit); border-width: 9px 9px 15px; border-image: var(--touche) 3 3 5 fill / 9px 9px 15px; }
+.button.primary:hover { border-image-source: var(--touche-survol); }
+.button.primary:active { translate: 0 4px; }
+.button:disabled { opacity: .6; cursor: progress; }
+/* Merci */
+.merci-downloads { display: grid; gap: 1rem; }
+@media (min-width: 46rem) { .merci-downloads { grid-template-columns: 1fr 1fr; } }
+.merci-file { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: start; padding: 1.1rem; border: 9px solid; border-image: var(--cadre-panneau) 3 fill / 9px; }
+.merci-file img { border: 4px solid var(--nuit); }
+.merci-file h2 { font-size: 1.6rem; margin-bottom: .8rem; }
+.merci-alt { display: inline-block; margin-top: .6rem; color: var(--texte-2); font-size: .85rem; }
+.merci-form { display: grid; gap: 1rem; max-width: 26rem; margin: 1.5rem 0 2rem; }
+.merci-form label { display: grid; gap: .4rem; font-weight: 600; }
+.merci-form input { font: inherit; color: var(--texte); background: var(--panneau); padding: .8rem .9rem; border: 3px solid var(--trait); caret-color: var(--or); }
+.merci-form input:focus { outline: 3px solid var(--or); outline-offset: 0; border-color: var(--or); }
+.merci-form .button { justify-self: start; }
+.merci-erreur { margin-top: 1rem; padding: .8rem 1rem; border: 3px solid var(--rose); color: #ffd0dc; }
+/* Guide app */
+.vente-hero { display: grid; gap: 2rem; align-items: center; padding-top: 2rem; }
+@media (min-width: 48rem) { .vente-hero { grid-template-columns: 15rem 1fr; } }
+.vente-cover { width: min(15rem, 60%); border: 6px solid var(--or); }
+@media (min-width: 48rem) { .vente-cover { width: 100%; } }
+.vente-hero h1 { font-size: clamp(2.8rem, 6vw, 4rem); margin: .3rem 0 0; }
+.vente-cta { margin-top: 1.6rem; }
+.guide-legal { margin-top: .8rem; color: var(--texte-2); font-size: .85rem; }
+.guide-legal a { color: inherit; }
+.vente-steps, .vente-list { display: grid; gap: .6rem; padding-left: 1.3rem; }
+.vente-pages { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+@media (min-width: 48rem) { .vente-pages { grid-template-columns: repeat(4, 1fr); } }
+.vente-pages img { border: 4px solid var(--nuit); outline: 3px solid var(--trait); }
+.legal-intro + .legal-body, .legal-page > .legal-body { margin-top: 2.5rem; }

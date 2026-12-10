@@ -13,8 +13,8 @@ const anchors = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs
   attrs,
   text: inner.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
 }));
-const homeFooter = home.match(/<nav class="footer-socials"[\s\S]*?<\/nav>/)?.[0] ?? "";
-const homeSocials = [...homeFooter.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+const homeFooter = home.match(/<nav class="pied-liens"[\s\S]*?<\/nav>/)?.[0] ?? "";
+const homeSocials = [...homeFooter.matchAll(/href="([^"]+)"/g)].map(([, href]) => href).filter((href) => /tiktok|instagram|youtube/.test(href));
 
 test("the links come in the agreed order: formation, resources, Lab, site, then the footer socials", () => {
   const tracked = anchors.filter((a) => a.event).map((a) => a.href);

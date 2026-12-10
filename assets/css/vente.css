@@ -1,0 +1,36 @@
+/* Page de vente d'une formation, sur le système de la carte (monde.css). */
+.vente-tete { display: grid; gap: 2rem; max-width: 80rem; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) var(--marge) 1rem; align-items: center; }
+@media (min-width: 960px) { .vente-tete { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3.5rem; min-height: calc(100svh - 4.5rem); } }
+.vente-texte h1 { margin-top: 1rem; }
+.vente-visuel { margin: 0; border: 9px solid; border-image: var(--cadre-panneau-vif) 3 fill / 9px; }
+.vente-visuel figcaption { font-size: .9rem; color: var(--texte-2); padding: .6rem .3rem 0; }
+.mondes { list-style: none; padding: 0; margin: 2.4rem 0 0; display: grid; gap: 1.2rem; position: relative; }
+.monde { display: grid; gap: 1rem 1.6rem; align-items: center; border: 9px solid; border-image: var(--cadre-panneau) 3 fill / 9px; padding: 1rem; }
+@media (min-width: 760px) { .monde { grid-template-columns: 16rem minmax(0, 1fr); } }
+.monde img { width: 100%; border: 4px solid var(--nuit); }
+.monde h3 { margin: .6rem 0 .5rem; }
+.monde p:not(.tag) { color: var(--texte-2); }
+.monde-3d { border-image-source: var(--cadre-vert); }
+.faut { display: grid; gap: 1.2rem; margin-top: 2rem; }
+@media (min-width: 860px) { .faut { grid-template-columns: 3fr 2fr; } }
+.faut h3 { margin-top: 0; }
+.cout { width: 100%; border-collapse: collapse; margin: .4rem 0 1rem; font-variant-numeric: tabular-nums; }
+.cout th, .cout td { text-align: left; padding: .55rem .4rem; border-bottom: 3px solid #23306b; vertical-align: top; }
+.cout td { color: var(--texte-2); }
+.cout .chiffre { color: var(--or); white-space: nowrap; text-align: right; font-weight: 600; }
+.offres { display: grid; gap: 1.2rem; margin-top: 2rem; align-items: stretch; }
+@media (min-width: 860px) { .offres { grid-template-columns: 1fr 1fr; } }
+.offre { display: flex; flex-direction: column; }
+.offre .faits { flex: 1; margin-bottom: 1.6rem; }
+.offre .touche { align-self: stretch; }
+.offre-conseil { border-image-source: var(--cadre-vert); }
+.offre-conseil .touche { border-image-source: var(--touche-vert); }
+.prix { font: 700 3rem/1 var(--corps); color: var(--or); }
+.offre-conseil .prix { color: var(--vert); }
+.questions { display: grid; gap: .8rem; margin-top: 2rem; max-width: 52rem; }
+.questions details { padding: 1rem 1.3rem; }
+.questions summary { cursor: pointer; font-weight: 600; font-size: 1.1rem; }
+.questions details p { margin-top: .8rem; color: var(--texte-2); }
+.barre-achat { position: sticky; bottom: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem var(--marge); background: rgb(11 16 38 / .96); border-top: 3px solid #23306b; }
+.barre-achat .touche { min-height: 2.6rem; padding-top: .3rem; padding-bottom: .7rem; }
+@media (min-width: 960px) { .barre-achat { display: none; } }
