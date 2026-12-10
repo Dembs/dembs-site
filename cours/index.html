@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mes formations · dembs.fr</title>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/assets/symbole-dembs.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/cours.css">
+</head>
+<body class="cours-page">
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Dembs, accueil"><img src="/assets/symbole-dembs.svg" alt="" width="28" height="22">dembs.</a>
+    <span class="cours-compte" data-etat="espace" hidden><span data-email></span> · <button type="button" class="cours-lien" data-sortir>Me déconnecter</button></span>
+  </header>
+
+  <main id="main-content">
+    <section class="cours-accueil" data-etat="attente">
+      <p class="eyebrow">Un instant</p>
+      <h1>On ouvre ta formation…</h1>
+    </section>
+
+    <section class="cours-accueil" data-etat="connexion" hidden>
+      <p class="eyebrow">Mes formations</p>
+      <h1>Connecte-toi.</h1>
+      <p class="lead">Entre l’adresse e-mail utilisée pour payer. Tu reçois un lien de connexion, sans mot de passe.</p>
+      <p class="merci-erreur" data-erreur hidden></p>
+      <form class="merci-form" data-form>
+        <label>Adresse e-mail<input type="email" name="email" required autocomplete="email"></label>
+        <button class="button primary" type="submit">Recevoir mon lien</button>
+      </form>
+    </section>
+
+    <section class="cours-accueil" data-etat="envoye" hidden>
+      <p class="eyebrow">Regarde tes mails</p>
+      <h1>Ton lien est parti.</h1>
+      <p class="lead">Si cette adresse a acheté une formation, tu viens de recevoir un lien de connexion. Il marche une fois, pendant 30 minutes. Rien reçu&nbsp;? Regarde dans les indésirables, ou écris à <a href="mailto:contact@dembs.fr">contact@dembs.fr</a>.</p>
+    </section>
+
+    <div class="cours-espace" data-etat="espace" hidden>
+      <nav class="cours-menu" aria-label="Sommaire" data-menu></nav>
+      <article class="cours-lecon" data-lecon>
+        <p class="eyebrow" data-coffre></p>
+        <h1 data-titre></h1>
+        <div class="cours-video" data-video hidden></div>
+        <div class="cours-texte" data-texte></div>
+        <nav class="cours-suite" data-suite></nav>
+      </article>
+    </div>
+
+    <noscript><section class="cours-accueil"><p class="lead">Active JavaScript pour ouvrir ta formation.</p></section></noscript>
+  </main>
+
+  <script>
+  (() => {
+    const API = "https://dembs-livraison.regie-cloud.workers.dev";
+    const CLE = "dembs-cours-jeton";
+    const VUS = "dembs-cours-vus";
+    const $ = (s) => document.querySelector(s);
+    const montrer = (etat) => document.querySelectorAll("[data-etat]").forEach((e) => (e.hidden = e.dataset.etat !== etat));
+    let jeton = localStorage.getItem(CLE);
+    let moi = null;
+    const vus = new Set(JSON.parse(localStorage.getItem(VUS) || "[]"));
+
+    async function api(chemin, opts = {}) {
+      const r = await fetch(API + chemin, {
+        ...opts,
+        headers: { "Content-Type": "application/json", ...(jeton ? { Authorization: "Bearer " + jeton } : {}) },
+      });
+      if (r.status === 401) { localStorage.removeItem(CLE); jeton = null; montrer("connexion"); throw new Error("session"); }
+      return r;
+    }
+
+    async function demarrer() {
+      const c = new URLSearchParams(location.search).get("c");
+      if (c) {
+        history.replaceState(null, "", "/cours/" + location.hash);
+        const r = await fetch(API + "/membre/entrer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c }) });
+        const d = await r.json().catch(() => ({}));
+        if (d.ok) { jeton = d.jeton; localStorage.setItem(CLE, jeton); }
+        else if (!jeton) { erreur("Ce lien a expiré ou a déjà servi. Demande-en un nouveau ci-dessous."); return montrer("connexion"); }
+      }
+      if (!jeton) return montrer("connexion");
+      const d = await (await api("/membre/moi")).json();
+      moi = d;
+      $("[data-email]").textContent = d.email;
+      dessinerMenu();
+      montrer("espace");
+      ouvrir(idDuHash() || premierePage());
+    }
+
+    function premierePage() {
+      const c = moi.coffres.find((x) => x.ouvert && x.pages.some((p) => !vus.has(p.id))) || moi.coffres.find((x) => x.ouvert);
+      return (c?.pages.find((p) => !vus.has(p.id)) || c?.pages[0])?.id;
+    }
+    const idDuHash = () => new URLSearchParams(location.hash.slice(1)).get("p");
+    const pagesOuvertes = () => moi.coffres.filter((c) => c.ouvert).flatMap((c) => c.pages);
+
+    function dessinerMenu() {
+      const nav = $("[data-menu]");
+      nav.innerHTML = "";
+      for (const c of moi.coffres) {
+        if (!c.ouvert && c.offre === "3d" && !moi.offres.includes("3d")) continue;
+        const bloc = document.createElement("section");
+        const h = document.createElement("h2");
+        h.textContent = c.titre;
+        bloc.append(h);
+        const ul = document.createElement("ul");
+        for (const p of c.pages) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = "#p=" + p.id;
+          a.dataset.page = p.id;
+          a.textContent = p.titre;
+          if (vus.has(p.id)) a.classList.add("vu");
+          li.append(a);
+          ul.append(li);
+        }
+        bloc.append(ul);
+        nav.append(bloc);
+      }
+    }
+
+    async function ouvrir(id) {
+      if (!id) return;
+      document.querySelectorAll("[data-page]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.page === id));
+      $("[data-titre]").textContent = "…";
+      $("[data-texte]").innerHTML = "";
+      $("[data-video]").hidden = true;
+      const r = await api("/membre/page?id=" + encodeURIComponent(id));
+      const d = await r.json();
+      if (!d.ok) { $("[data-titre]").textContent = "Cette page n’est pas dans ta formation."; return; }
+      $("[data-coffre]").textContent = d.coffre;
+      $("[data-titre]").textContent = d.titre;
+      document.title = d.titre + " · Mes formations";
+      const v = $("[data-video]");
+      if (d.video) {
+        v.innerHTML = `<iframe src="${d.video}" loading="lazy" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vidéo de la leçon"></iframe>`;
+        v.hidden = false;
+      }
+      const t = $("[data-texte]");
+      t.innerHTML = d.html;
+      t.querySelectorAll("img[data-img]").forEach(async (img) => {
+        const rr = await api("/membre/img/" + img.dataset.img);
+        if (rr.ok) img.src = URL.createObjectURL(await rr.blob());
+      });
+      t.querySelectorAll("[data-fichier]").forEach((b) => b.addEventListener("click", () => telecharger(b)));
+      vus.add(id);
+      localStorage.setItem(VUS, JSON.stringify([...vus]));
+      document.querySelector(`[data-page="${CSS.escape(id)}"]`)?.classList.add("vu");
+      suite(id);
+      window.scrollTo({ top: 0 });
+    }
+
+    function suite(id) {
+      const liste = pagesOuvertes();
+      const i = liste.findIndex((p) => p.id === id);
+      const nav = $("[data-suite]");
+      nav.innerHTML = "";
+      if (i > 0) nav.insertAdjacentHTML("beforeend", `<a class="button" href="#p=${liste[i - 1].id}">← ${echap(liste[i - 1].titre)}</a>`);
+      if (i >= 0 && i < liste.length - 1) nav.insertAdjacentHTML("beforeend", `<a class="button primary" href="#p=${liste[i + 1].id}">${echap(liste[i + 1].titre)} →</a>`);
+    }
+
+    async function telecharger(b) {
+      const avant = b.textContent;
+      b.disabled = true;
+      b.textContent = "Téléchargement…";
+      try {
+        const r = await api("/membre/fichiers/" + b.dataset.fichier);
+        if (!r.ok) throw new Error();
+        const url = URL.createObjectURL(await r.blob());
+        const a = Object.assign(document.createElement("a"), { href: url, download: b.dataset.fichier });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        b.textContent = avant;
+      } catch {
+        b.textContent = "Échec, réessaie (ou écris à contact@dembs.fr)";
+      }
+      b.disabled = false;
+    }
+
+    const echap = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    function erreur(msg) { const e = $("[data-erreur]"); e.textContent = msg; e.hidden = !msg; }
+
+    $("[data-form]").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      erreur("");
+      const email = new FormData(ev.target).get("email");
+      try {
+        const r = await fetch(API + "/membre/connexion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+        if (r.status === 429) return erreur("Trop de demandes. Attends une minute et réessaie.");
+        if (!r.ok) return erreur("Cette adresse ne semble pas valide.");
+        montrer("envoye");
+      } catch { erreur("Connexion impossible. Vérifie ton réseau et réessaie."); }
+    });
+    $("[data-sortir]").addEventListener("click", async () => {
+      await api("/membre/sortir", { method: "POST" }).catch(() => {});
+      localStorage.removeItem(CLE);
+      jeton = null;
+      montrer("connexion");
+    });
+    addEventListener("hashchange", () => moi && ouvrir(idDuHash()));
+    demarrer().catch((e) => { if (e.message !== "session") { montrer("connexion"); erreur("Connexion impossible. Vérifie ton réseau et réessaie."); } });
+  })();
+  </script>
+</body>
+</html>
