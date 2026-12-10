@@ -42,6 +42,13 @@
       <p class="lead">Si cette adresse a acheté une formation, tu viens de recevoir un lien de connexion. Il marche une fois, pendant 30 minutes. Rien reçu&nbsp;? Regarde dans les indésirables, ou écris à <a href="mailto:contact@dembs.fr">contact@dembs.fr</a>.</p>
     </section>
 
+    <section class="cours-accueil" data-etat="achat" hidden>
+      <p class="eyebrow">Paiement reçu</p>
+      <h1>Merci&nbsp;! Ton accès arrive par mail.</h1>
+      <p class="lead">On vient de t’envoyer un lien pour ouvrir ta formation, à l’adresse utilisée pour payer. Il arrive en général en moins d’une minute. Rien reçu&nbsp;? Regarde dans les indésirables, ou redemande un lien ci-dessous.</p>
+      <p><button type="button" class="button" data-redemander>Recevoir un nouveau lien</button></p>
+    </section>
+
     <div class="cours-espace" data-etat="espace" hidden>
       <nav class="cours-menu" aria-label="Sommaire" data-menu></nav>
       <article class="cours-lecon" data-lecon>
@@ -84,6 +91,10 @@
         const d = await r.json().catch(() => ({}));
         if (d.ok) { jeton = d.jeton; localStorage.setItem(CLE, jeton); }
         else if (!jeton) { erreur("Ce lien a expiré ou a déjà servi. Demande-en un nouveau ci-dessous."); return montrer("connexion"); }
+      }
+      if (!jeton && new URLSearchParams(location.search).has("achat")) {
+        history.replaceState(null, "", "/cours/");
+        return montrer("achat");
       }
       if (!jeton) return montrer("connexion");
       const d = await (await api("/membre/moi")).json();
@@ -200,6 +211,7 @@
         montrer("envoye");
       } catch { erreur("Connexion impossible. Vérifie ton réseau et réessaie."); }
     });
+    $("[data-redemander]").addEventListener("click", () => montrer("connexion"));
     $("[data-sortir]").addEventListener("click", async () => {
       await api("/membre/sortir", { method: "POST" }).catch(() => {});
       localStorage.removeItem(CLE);
