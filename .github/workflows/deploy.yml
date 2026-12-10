@@ -39,6 +39,9 @@ jobs:
                    --exclude '.worktrees' \
                    --exclude '.superpowers' \
                    --exclude 'README.md' \
+                   --exclude 'PRODUCT.md' \
+                   --exclude '.impeccable' \
+                   --exclude 'outils' \
                    --exclude 'docs' \
                    --exclude 'tests' \
                    --exclude 'package.json' \
