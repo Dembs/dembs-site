@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
-import { trajet } from "../assets/js/carte.js";
 
 const lire = (chemin) => readFile(new URL(`../${chemin}`, import.meta.url), "utf8");
 const html = await lire("index.html");
@@ -14,36 +13,18 @@ const visible = (page) => page.replace(/<script[\s\S]*?<\/script>/g, "").replace
 test("the homepage promises learning to create with AI, with the course first", () => {
   assert.match(html, /<h1 id="titre-accueil">Apprends à créer avec l’IA\.<\/h1>/);
   const accueil = html.match(/<section class="accueil"[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.match(accueil, /<a class="touche" href="motion-stack\/">Commencer Motion Stack · 29&nbsp;€<\/a>/);
+  assert.match(accueil, /<a class="touche" href="motion-stack\/">Voir la formation<\/a>/);
   const ordre = ["formations", "lab", "apps", "qui", "materiel"].map((id) => html.indexOf(`id="${id}"`));
   assert.ok(ordre.every((pos) => pos > 0), "every section is present");
   assert.deepEqual([...ordre].sort((a, b) => a - b), ordre, "sections keep their order");
 });
 
-test("the map islands are real links to each destination", () => {
-  const iles = Object.fromEntries([...html.matchAll(/<a class="ile" data-ile="([a-z]+)" href="([^"]+)"/g)].map(([, id, href]) => [id, href]));
-  assert.deepEqual(iles, { lab: "#lab", motion: "motion-stack/", guide: "guide-app/", apps: "#apps" });
-  assert.equal((html.match(/data-kuts/g) ?? []).length, 1, "one Kuts on the page");
-});
-
-test("the map path stops on every island, in the order Kuts walks it", () => {
-  const donnees = JSON.parse(html.match(/<script type="application\/json" id="carte-chemin">([\s\S]*?)<\/script>/)?.[1] ?? "null");
-  assert.ok(donnees, "path data");
-  const { chemin, arrets } = donnees;
-  assert.deepEqual(Object.keys(arrets), ["depart", "lab", "motion", "guide", "apps"]);
-  const indices = Object.values(arrets);
-  assert.deepEqual([...indices].sort((a, b) => a - b), indices);
-  for (let i = 1; i < chemin.length; i++) {
-    const [ax, ay] = chemin[i - 1], [bx, by] = chemin[i];
-    assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, `step ${i} moves one tile`);
-  }
-});
-
-test("Kuts walks tile by tile in both directions", () => {
-  const chemin = [[0, 0], [1, 0], [2, 0], [2, 1]];
-  assert.deepEqual(trajet(chemin, 0, 3), chemin);
-  assert.deepEqual(trajet(chemin, 3, 1), [[2, 1], [2, 0], [1, 0]]);
-  assert.deepEqual(trajet(chemin, 2, 2), [[2, 0]]);
+test("the homepage shows no price: prices wait at the bottom of each sales page", () => {
+  assert.doesNotMatch(visible(html), /€/);
+  assert.doesNotMatch(html, /buy\.stripe\.com/);
+  const tete = vente.slice(0, vente.indexOf('id="offres"'));
+  // Les abonnements Claude et ChatGPT restent affichés : ce sont des frais, pas le prix de la formation.
+  assert.doesNotMatch(visible(tete), /\b(29|49|25)\s*&nbsp;€|\b(29|49|25) €/, "no course price above the offers");
 });
 
 test("the paid calls are gone from the homepage", () => {
@@ -54,7 +35,6 @@ test("the homepage keeps its outside destinations", () => {
   for (const destination of [
     "https://klubizz.com/@dembs-lab",
     "https://ressources.dembs.fr/guide",
-    "https://buy.stripe.com/8x23cw9Bq16TdGp2LZdwc00",
     "https://www.tiktok.com/@dembstech",
     "https://www.instagram.com/iam_dembs",
     "https://www.youtube.com/@dembstv4129",

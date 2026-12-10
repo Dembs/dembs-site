@@ -1,4 +1,4 @@
-/* dembs. : la carte du monde. Mer de nuit, îles en tuiles, chemin jaune.
+/* dembs. : nuit bleue, cadres pixel, touches jaunes.
    Titres en Jersey 10, étiquettes en Press Start 2P, texte en Rubik. */
 @font-face { font-family: "Jersey 10"; font-weight: 400; font-display: swap; src: url(../fonts/jersey-10-400-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Jersey 10"; font-weight: 400; font-display: swap; src: url(../fonts/jersey-10-400-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+A720-A7FF; }
@@ -73,22 +73,12 @@ p { margin: 0; max-width: 65ch; }
 .chapo { color: var(--texte-2); font-size: clamp(1.1rem, 1.6vw, 1.3rem); margin-top: 1rem; }
 .mention { font-size: .9rem; color: var(--texte-2); margin-top: 1rem; }
 
-/* Accueil : le texte et la carte */
-.accueil { display: grid; gap: 2rem; padding: clamp(2rem, 5vw, 4rem) var(--marge) 3rem; max-width: 84rem; margin: 0 auto; align-items: center; }
-@media (min-width: 1000px) { .accueil { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; min-height: calc(100svh - 4.5rem); } }
-.carte { position: relative; margin: 0; aspect-ratio: 48 / 30; border: 9px solid; border-image: var(--cadre-panneau) 3 fill / 9px; container-type: inline-size; }
-.carte-fond { position: absolute; inset: 0; width: 100%; height: 100%; }
-.carte figcaption { position: absolute; left: 0; right: 0; bottom: -2.4rem; text-align: center; font-size: .9rem; color: var(--texte-2); }
-.ile { position: absolute; left: calc(var(--x) / 48 * 100%); top: calc(var(--y) / 30 * 100%); translate: -50% 0; display: grid; justify-items: center; gap: .15rem; padding: .3rem .6rem .35rem; border: 6px solid; border-image: var(--cadre-ile) 3 fill / 6px; text-decoration: none; white-space: nowrap; transition: translate .15s cubic-bezier(.2, .9, .3, 1); }
-.ile-nom { font: 700 clamp(.8rem, 2.4cqi, 1.15rem)/1 var(--titre); }
-.ile-sous { font-size: clamp(.6rem, 1.5cqi, .78rem); color: var(--texte-2); line-height: 1.1; }
-.ile-prix { font: 400 clamp(.5rem, 1.3cqi, .7rem)/1 var(--pixel); color: var(--or); margin-top: .15rem; }
-.ile-gratuit { color: var(--vert); }
-a.ile:hover, a.ile:focus-visible { translate: -50% -4px; border-image-source: var(--cadre-ile-vif); color: var(--nuit); }
-a.ile:hover .ile-sous, a.ile:focus-visible .ile-sous, a.ile:hover .ile-prix, a.ile:focus-visible .ile-prix { color: var(--nuit); }
-.ile-depart { font: 400 clamp(.45rem, 1.2cqi, .62rem)/1 var(--pixel); color: #9fbaff; border: 0; padding: 0; background: none; }
-@container (max-width: 560px) { .ile-sous { display: none; } }
-.kuts { --kw: calc(60 / 48 * 100cqi / 13); position: absolute; width: calc(100% * 2.6 / 48); aspect-ratio: 60 / 53; left: calc(var(--kx, 5) / 48 * 100%); top: calc(var(--ky, 24) / 30 * 100%); translate: -50% -88%; background: url("../img/kuts-pixel.png") 0 0 / 800% 100% no-repeat; background-position-x: calc(var(--frame, 0) * 100% / 7); image-rendering: pixelated; pointer-events: none; }
+/* Accueil : le texte et le portrait */
+.accueil { display: grid; gap: 2rem; padding: clamp(2rem, 6vw, 5rem) var(--marge) 1rem; max-width: var(--large); margin: 0 auto; align-items: center; }
+@media (min-width: 900px) { .accueil { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 4rem; } }
+.accueil-portrait { margin: 0; max-width: 22rem; border: 9px solid; border-image: var(--cadre-panneau-vif) 3 fill / 9px; }
+.accueil-portrait img { width: 100%; }
+@media (max-width: 899px) { .accueil-portrait { max-width: 15rem; } }
 
 /* Blocs */
 .bloc { max-width: var(--large); margin: 0 auto; padding: clamp(3.5rem, 8vw, 6rem) var(--marge) 0; }
@@ -138,7 +128,7 @@ a.ile:hover .ile-sous, a.ile:focus-visible .ile-sous, a.ile:hover .ile-prix, a.i
 
 /* Qui parle */
 .qui { display: grid; gap: 1.4rem; align-items: center; }
-@media (min-width: 700px) { .qui { grid-template-columns: 10rem minmax(0, 1fr); } }
+
 .qui-portrait img { width: 10rem; image-rendering: auto; border: 6px solid var(--or); }
 .qui p { margin-top: .9rem; color: var(--texte-2); }
 .social-links { display: flex; gap: .7rem; margin-top: 1.2rem; }
@@ -186,6 +176,4 @@ a.ile:hover .ile-sous, a.ile:focus-visible .ile-sous, a.ile:hover .ile-prix, a.i
 
 /* La police pixel reste aux titres : en petit, elle se lit mal et n'a pas toujours le signe euro. */
 .touche { font-family: var(--corps); font-size: 1.1rem; }
-.ile-nom { font-family: var(--corps); font-weight: 700; }
 .menu-panel, .faits strong, .prix-ligne strong { font-family: var(--corps); }
-.kuts { width: calc(100% * 4 / 48); }
